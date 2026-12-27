@@ -437,14 +437,55 @@
     }
 
     function applyServer(srv) {
-      if (!srv || !isDirectVideo(srv.url)) { nfNoteEl.textContent = "Fuente no compatible con reproducción directa."; return; }
-      videoEl.pause(); videoEl.removeAttribute("src"); videoEl.load();
-      videoEl.style.display = "block"; nfProgressRow.style.display = "flex";
+      if (!srv || !isDirectVideo(srv.url)) {
+        nfNoteEl.textContent = "Este enlace no es un archivo de vídeo directo compatible.";
+        return;
+      }
+
+      videoEl.pause();
+      videoEl.removeAttribute("src");
+      videoEl.load();
+      videoEl.style.display = "block";
+      nfProgressRow.style.display = "flex";
       nfPlayPauseBtn.style.display = nfBack10Btn.style.display = nfFwd10Btn.style.display = nfMuteBtn.style.display = "inline-block";
-      nfNoteEl.textContent = "Preparando reproducción…";
-      videoEl.src = srv.url; videoEl.load();
-      videoEl.play().then(() => { nfNoteEl.textContent = ""; }).catch(() => { nfNoteEl.textContent = "Pulsa reproducir. La fuente debe permitir reproducción directa desde Lenflyx."; });
+      nfPlayPauseBtn.textContent = "▶ Reproducir";
+      nfNoteEl.textContent = "Conectando con la fuente…";
+      videoEl.src = srv.url;
+      videoEl.load();
+
+      const playAttempt = videoEl.play();
+      if (playAttempt && typeof playAttempt.catch === "function") {
+        playAttempt.catch(() => {
+          nfNoteEl.textContent = "No se pudo iniciar automáticamente. Pulsa «Reproducir»; la fuente debe permitir acceso directo al archivo.";
+        });
+      }
     }
+
+    videoEl.addEventListener("loadedmetadata", () => {
+      nfDurationEl.textContent = formatTime(videoEl.duration);
+      nfNoteEl.textContent = "Vídeo cargado.";
+    });
+    videoEl.addEventListener("canplay", () => {
+      if (!videoEl.error) nfNoteEl.textContent = "";
+    });
+    videoEl.addEventListener("playing", () => {
+      nfPlayPauseBtn.textContent = "❚❚ Pausar";
+      nfNoteEl.textContent = "";
+    });
+    videoEl.addEventListener("pause", () => {
+      if (videoEl.currentTime > 0 && !videoEl.ended) nfPlayPauseBtn.textContent = "▶ Reproducir";
+    });
+    videoEl.addEventListener("waiting", () => {
+      nfNoteEl.textContent = "Cargando vídeo…";
+    });
+    videoEl.addEventListener("error", () => {
+      const code = videoEl.error?.code;
+      const details = code === 4
+        ? "El servidor no entregó un formato de vídeo compatible."
+        : "No se pudo cargar el archivo. Puede estar bloqueado, no disponible o no permitir reproducción externa.";
+      nfNoteEl.textContent = details + " Usa una URL directa y autorizada de MP4, WebM o HLS.";
+      nfPlayPauseBtn.textContent = "▶ Reproducir";
+    });
 
     function populateServersForEpisode(epIndex) {
       const ep = currentEpisodes[epIndex];
