@@ -1,0 +1,18 @@
+{
+  "app_name": "Lenflix",
+  "brand": "LenSystem",
+  "contact_email": "leninvalle504@gmail.com",
+  "auth_required": false,
+  "require_password": false,
+  "require_license": false,
+  "premium_enabled": false,
+  "free_access": true,
+  "allow_guest_mode": true,
+  "maintenance_mode": false,
+  "data_sources": {
+    "catalog": "catalogo.json",
+    "subtitles_dir": "subs/",
+    "ads_dir": "ads/",
+    "media_map": "vk_files.json"
+  }
+}
