@@ -1,0 +1,28 @@
+{
+  "claims": [
+    {
+      "campaign_id": "promo_1",
+      "tier": "standard",
+      "email": "proprono36@gmail.com",
+      "device_id": "e78c09929b22b71a",
+      "tg_user_id": "662097841",
+      "tg_username": "barcelona12345677",
+      "code": "GP-ANUP-84NK",
+      "days": 30,
+      "claimed_at": 1798350199933,
+      "redeemed_at": 1798350256985
+    },
+    {
+      "campaign_id": "promo_1",
+      "email": "prueba@gatoplay.app",
+      "device_id": "a969b0a096404a72",
+      "tg_user_id": "5462631105",
+      "tg_username": "",
+      "code": "GP-XEU9-MWGV",
+      "days": 30,
+      "claimed_at": 1797032156496,
+      "redeemed_at": 1797032211627
+    }
+  ],
+  "pending": {}
+}
