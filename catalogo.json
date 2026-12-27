@@ -1,0 +1,15 @@
+{
+  "platform": "Lenflix",
+  "access": "open",
+  "items": [
+    {
+      "id": "demo-001",
+      "title": "Título de prueba",
+      "type": "movie",
+      "requires_auth": false,
+      "is_premium": false,
+      "stream_url": "",
+      "subtitle_url": "subs/demo-001.vtt"
+    }
+  ]
+}
