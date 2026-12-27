@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LENFLIX</title>
+  <title>LENFLYX</title>
   <style>
     :root {
       --bg: #141414;
@@ -120,8 +120,7 @@
       background: #000;
       overflow: hidden;
     }
-    .player-stage video,
-    .player-stage iframe {
+    .player-stage video {
       width: 100%;
       height: 100%;
       border: 0;
@@ -226,12 +225,33 @@
     }
     .nf-note { font-size: .78rem; color: var(--muted); }
     .empty { padding: 36px 4%; color: var(--muted); }
+    /* Acabado visual moderno de Lenflyx */
+    :root { --bg:#101014; --panel:#17171d; --card:#202027; --muted:#b8b8c2; }
+    body { background:#101014; }
+    .nav { padding:16px 5%; background:linear-gradient(180deg,rgba(7,7,10,.97),rgba(7,7,10,.72)); backdrop-filter:blur(14px); }
+    .nav.scrolled { background:rgba(12,12,16,.97); border-bottom:1px solid #ffffff12; }
+    .nav-left { gap:28px; } .logo { font-size:1.8rem; letter-spacing:.1em; } .filters { gap:18px; }
+    .search-box { border-radius:999px; background:#141419d9; padding:9px 15px; }
+    .badge-free { border:1px solid #ffffff24; border-radius:999px; padding:7px 12px; }
+    .hero { min-height:min(78vh,760px); max-height:760px; padding:120px 5% 72px; }
+    .hero::before { background:linear-gradient(90deg,rgba(10,10,14,.96),rgba(10,10,14,.42) 65%,rgba(10,10,14,.12)),linear-gradient(180deg,transparent 35%,var(--bg)); }
+    .hero-title { font-size:clamp(2.5rem,6vw,4.8rem); letter-spacing:-.04em; } .hero-desc { max-width:560px; font-size:1rem; line-height:1.6; }
+    .btn-play,.btn-more { border-radius:6px; padding:12px 22px; }
+    .row { margin-bottom:34px; } .row-title { padding:0 5%; font-size:1.28rem; } .rail { gap:13px; padding:8px 5% 18px; }
+    .tile { flex-basis:170px; border:0; border-radius:8px; background:#202027; box-shadow:0 4px 18px #0005; }
+    @media(min-width:768px) { .tile { flex-basis:205px; } } .tile:hover { transform:scale(1.055); box-shadow:0 16px 34px #000b; }
+    .tile-poster,.tile-fallback { border-radius:8px; } .tile-overlay { padding:36px 11px 12px; }
+    .player-modal { background:#050507; } .player-stage { display:flex; align-items:center; justify-content:center; }
+    .player-stage video { width:100%; height:100%; object-fit:contain; }
+    .nf-top { padding:22px 4%; } .nf-bottom { padding:20px 4% 26px; }
+    .nf-back,.nf-btn { border-radius:999px; padding:10px 16px; backdrop-filter:blur(12px); } .nf-note { text-align:center; min-height:1em; }
+    @media(max-width:640px) { .nav { align-items:flex-start; flex-wrap:wrap; padding:12px 4%; } .nav-left { width:100%; justify-content:space-between; gap:10px; } .filters { gap:12px; } .nav-right,.search-box { width:100%; } .search-box:focus { width:100%; } .badge-free { display:none; } .hero { min-height:66vh; padding:145px 5% 42px; } .nf-top { padding:14px 12px; } .nf-bottom { padding:14px 12px 18px; } .nf-btn,.nf-back { padding:9px 11px; font-size:.78rem; } }
   </style>
 </head>
 <body>
   <header id="navbar" class="nav">
     <div class="nav-left">
-      <a class="logo" href="#top">LENFLIX</a>
+      <a class="logo" href="#top">LENFLYX</a>
       <nav class="filters" aria-label="Categorías">
         <button class="filter-btn active" data-filter="all" type="button">Inicio</button>
         <button class="filter-btn" data-filter="movie" type="button">Películas</button>
@@ -246,7 +266,7 @@
 
   <section id="hero" class="hero">
     <div class="hero-content">
-      <div class="hero-tag">Original de Lenflix</div>
+      <div class="hero-tag">Una experiencia para disfrutar</div>
       <h1 id="heroTitle" class="hero-title">Cargando catálogo...</h1>
       <div id="heroMeta" class="hero-meta"></div>
       <p id="heroDesc" class="hero-desc"></p>
@@ -265,11 +285,10 @@
   <div id="playerModal" class="player-modal" role="dialog" aria-modal="true">
     <div id="playerStage" class="player-stage">
       <video id="nfVideo" playsinline controlslist="nodownload" style="display:none;"></video>
-      <iframe id="nfIframe" allowfullscreen referrerpolicy="no-referrer" style="display:none;"></iframe>
 
       <div class="nf-hud">
         <div class="nf-top">
-          <button id="nfClose" class="nf-back" type="button">← Volver a Lenflix</button>
+          <button id="nfClose" class="nf-back" type="button">← Volver</button>
           <div class="nf-title-wrap">
             <div id="nfTitle" class="nf-title">Título</div>
             <div id="nfSubtitleLabel" class="nf-ep"></div>
@@ -291,11 +310,9 @@
               <button id="nfFwd10" class="nf-btn" type="button" style="display:none;">+10s</button>
               <button id="nfMute" class="nf-btn" type="button" style="display:none;">🔊 Audio</button>
               <select id="nfEpisodeSelect" class="nf-select" style="display:none;" title="Episodio"></select>
-              <select id="nfServerSelect" class="nf-select" title="Servidor"></select>
             </div>
 
             <div class="nf-group">
-              <a id="nfExternal" class="nf-ext" href="#" target="_blank" rel="noopener noreferrer">Abrir externo ↗</a>
               <button id="nfFullscreen" class="nf-btn" type="button">⛶ Pantalla completa</button>
             </div>
           </div>
@@ -322,12 +339,9 @@
     const modalEl = document.getElementById("playerModal");
     const stageEl = document.getElementById("playerStage");
     const videoEl = document.getElementById("nfVideo");
-    const iframeEl = document.getElementById("nfIframe");
     const nfTitleEl = document.getElementById("nfTitle");
     const nfSubLabelEl = document.getElementById("nfSubtitleLabel");
     const nfEpSelect = document.getElementById("nfEpisodeSelect");
-    const nfSrvSelect = document.getElementById("nfServerSelect");
-    const nfExternalEl = document.getElementById("nfExternal");
     const nfNoteEl = document.getElementById("nfNote");
 
     const nfProgressRow = document.getElementById("nfProgressRow");
@@ -397,7 +411,7 @@
             const en = ep?.episode_number ?? "?";
             const servers = (ep?.servers || [])
               .map(s => ({ label: s?.name || "Servidor", url: normalizeUrl(s?.url), sub: normalizeUrl(ep?.subtitle || item?.subtitle) }))
-              .filter(s => /^https?:\/\//i.test(s.url));
+              .filter(s => /^https:\/\//i.test(s.url) && isDirectVideo(s.url));
             if (servers.length) {
               groups.push({
                 label: `T${sn}E${en} · ${ep?.title || `Episodio ${en}`}`,
@@ -410,11 +424,11 @@
       if (!groups.length) {
         const servers = [];
         const direct = normalizeUrl(item?.stream_url);
-        if (/^https?:\/\//i.test(direct)) servers.push({ label: "Directo", url: direct, sub: normalizeUrl(item?.subtitle) });
+        if (/^https:\/\//i.test(direct) && isDirectVideo(direct)) servers.push({ label: "Fuente", url: direct, sub: normalizeUrl(item?.subtitle) });
         if (Array.isArray(item?.servers)) {
           for (const s of item.servers) {
             const u = normalizeUrl(s?.url);
-            if (/^https?:\/\//i.test(u)) servers.push({ label: s?.name || "Servidor", url: u, sub: normalizeUrl(item?.subtitle) });
+            if (/^https:\/\//i.test(u) && isDirectVideo(u)) servers.push({ label: "Fuente", url: u, sub: normalizeUrl(item?.subtitle) });
           }
         }
         if (servers.length) groups.push({ label: item?.title || "Reproducción", servers });
@@ -423,57 +437,26 @@
     }
 
     function applyServer(srv) {
-      if (!srv) return;
-      nfExternalEl.href = srv.url;
-      videoEl.pause();
-      videoEl.removeAttribute("src");
-      iframeEl.src = "";
-
-      if (isDirectVideo(srv.url)) {
-        iframeEl.style.display = "none";
-        videoEl.style.display = "block";
-        nfProgressRow.style.display = "flex";
-        nfPlayPauseBtn.style.display = "inline-block";
-        nfBack10Btn.style.display = "inline-block";
-        nfFwd10Btn.style.display = "inline-block";
-        nfMuteBtn.style.display = "inline-block";
-
-        videoEl.src = srv.url;
-        videoEl.play().catch(() => {});
-        nfNoteEl.textContent = `Reproduciendo en modo nativo (${srv.label}).`;
-      } else {
-        videoEl.style.display = "none";
-        iframeEl.style.display = "block";
-        nfProgressRow.style.display = "none";
-        nfPlayPauseBtn.style.display = "none";
-        nfBack10Btn.style.display = "none";
-        nfFwd10Btn.style.display = "none";
-        nfMuteBtn.style.display = "none";
-
-        iframeEl.src = srv.url;
-        nfNoteEl.textContent = `Servidor externo (${srv.label}). Si el host bloquea el reproductor integrado, usa "Abrir externo ↗".`;
-      }
+      if (!srv || !isDirectVideo(srv.url)) { nfNoteEl.textContent = "Fuente no compatible con reproducción directa."; return; }
+      videoEl.pause(); videoEl.removeAttribute("src"); videoEl.load();
+      videoEl.style.display = "block"; nfProgressRow.style.display = "flex";
+      nfPlayPauseBtn.style.display = nfBack10Btn.style.display = nfFwd10Btn.style.display = nfMuteBtn.style.display = "inline-block";
+      nfNoteEl.textContent = "Preparando reproducción…";
+      videoEl.src = srv.url; videoEl.load();
+      videoEl.play().then(() => { nfNoteEl.textContent = ""; }).catch(() => { nfNoteEl.textContent = "Pulsa reproducir. La fuente debe permitir reproducción directa desde Lenflyx."; });
     }
 
     function populateServersForEpisode(epIndex) {
       const ep = currentEpisodes[epIndex];
       if (!ep) return;
       nfSubLabelEl.textContent = ep.label;
-      nfSrvSelect.innerHTML = "";
-      ep.servers.forEach((srv, idx) => {
-        const opt = document.createElement("option");
-        opt.value = String(idx);
-        opt.textContent = srv.label;
-        nfSrvSelect.appendChild(opt);
-      });
-      nfSrvSelect.value = "0";
       applyServer(ep.servers[0]);
     }
 
     function openPlayer(item) {
       currentEpisodes = buildEpisodeGroups(item);
       if (!currentEpisodes.length) {
-        alert("Este título aún no tiene enlaces disponibles.");
+        alert("Este título aún no tiene una fuente de vídeo directa compatible.");
         return;
       }
 
@@ -501,14 +484,10 @@
       modalEl.classList.remove("open");
       videoEl.pause();
       videoEl.removeAttribute("src");
-      iframeEl.src = "";
+      videoEl.load();
     }
 
     nfEpSelect.addEventListener("change", () => populateServersForEpisode(Number(nfEpSelect.value)));
-    nfSrvSelect.addEventListener("change", () => {
-      const ep = currentEpisodes[Number(nfEpSelect.value || 0)];
-      if (ep) applyServer(ep.servers[Number(nfSrvSelect.value || 0)]);
-    });
 
     nfPlayPauseBtn.addEventListener("click", () => {
       if (videoEl.paused) { videoEl.play().catch(() => {}); nfPlayPauseBtn.textContent = "❚❚ Pausar"; }
