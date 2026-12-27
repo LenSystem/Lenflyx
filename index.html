@@ -5,81 +5,345 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LENFLIX · Acceso libre</title>
   <style>
-    :root { --bg:#0b0d12; --card:#141822; --accent:#b91c1c; --text:#f3f4f6; --muted:#9ca3af; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
-    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; padding:14px 18px; background:#0f131b; border-bottom:1px solid #1f2937; position:sticky; top:0; z-index:10; }
-    .brand { color:#ef4444; font-weight:800; letter-spacing:1px; font-size:1.1rem; }
-    .sub { color:var(--muted); font-size:.85rem; }
-    .toolbar { display:flex; gap:8px; width:100%; max-width:1100px; margin:14px auto 0; padding:0 16px; }
-    .search { width:100%; background:#111622; color:var(--text); border:1px solid #2b3548; border-radius:8px; padding:10px 12px; font-size:.95rem; outline:none; }
-    .search:focus { border-color:#ef4444; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:14px; padding:16px; max-width:1100px; margin:auto; }
-    .card { background:var(--card); border:1px solid #1f2937; border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:8px; }
-    .poster-wrap { position:relative; width:100%; aspect-ratio:2/3; border-radius:8px; overflow:hidden; background:#0c1018; border:1px solid #1e2636; }
-    .poster-wrap img { width:100%; height:100%; object-fit:cover; display:block; }
-    .poster-fallback { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:10px; color:#6b7280; font-size:.8rem; }
-    .title { font-weight:700; font-size:.98rem; line-height:1.25; }
-    .meta { color:var(--muted); font-size:.8rem; }
-    .btn { background:var(--accent); color:#fff; border:0; border-radius:7px; padding:9px 12px; font-weight:700; cursor:pointer; width:100%; margin-top:auto; }
-    .btn:hover:not(:disabled) { filter:brightness(1.12); }
-    .btn:disabled { opacity:.45; cursor:not-allowed; }
-    .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.84); display:none; align-items:center; justify-content:center; padding:14px; z-index:50; }
-    .modal-bg.open { display:flex; }
-    .modal { width:100%; max-width:820px; background:#111622; border:1px solid #2b3548; border-radius:12px; overflow:hidden; }
-    .modal-top { display:flex; justify-content:space-between; align-items:center; padding:12px 14px; border-bottom:1px solid #1f2937; gap:10px; }
-    .close-btn { background:#1f2937; color:#fff; border:0; border-radius:6px; padding:6px 10px; cursor:pointer; }
-    .servers { display:flex; flex-wrap:wrap; gap:8px; padding:10px 14px; background:#0c1018; max-height:130px; overflow:auto; }
-    .srv-btn { background:#1f2937; color:#fff; border:1px solid #374151; border-radius:6px; padding:6px 10px; font-size:.8rem; cursor:pointer; }
-    .srv-btn.active { background:var(--accent); border-color:var(--accent); }
-    .frame-wrap { position:relative; width:100%; aspect-ratio:16/9; background:#000; }
-    iframe { width:100%; height:100%; border:0; }
-    .ext-bar { padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; font-size:.85rem; color:var(--muted); }
-    .ext-link { color:#93c5fd; text-decoration:none; font-weight:600; }
+    :root {
+      --bg: #141414;
+      --panel: #181818;
+      --card: #1f1f1f;
+      --red: #e50914;
+      --red-hover: #f6121d;
+      --text: #ffffff;
+      --muted: #b3b3b3;
+      --border: #2c2c2c;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Netflix Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Navbar */
+    .nav {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 4%;
+      background: linear-gradient(180deg, rgba(0,0,0,.92) 0%, rgba(20,20,20,.72) 72%, rgba(20,20,20,0) 100%);
+      transition: background-color .25s ease;
+    }
+    .nav.scrolled { background: rgba(20,20,20,.98); border-bottom: 1px solid #242424; }
+    .nav-left { display: flex; align-items: center; gap: 20px; }
+    .logo { color: var(--red); font-weight: 900; font-size: 1.55rem; letter-spacing: .08em; text-decoration: none; }
+    .filters { display: flex; gap: 12px; }
+    .filter-btn { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: .9rem; padding: 4px 2px; }
+    .filter-btn.active, .filter-btn:hover { color: var(--text); font-weight: 700; }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .search-box {
+      background: rgba(0,0,0,.78);
+      border: 1px solid rgba(255,255,255,.35);
+      color: var(--text);
+      border-radius: 4px;
+      padding: 7px 11px;
+      font-size: .88rem;
+      width: 170px;
+      outline: none;
+      transition: width .2s ease, border-color .2s ease;
+    }
+    .search-box:focus { width: 225px; border-color: #fff; }
+    .badge-free { font-size: .74rem; background: rgba(255,255,255,.12); padding: 5px 8px; border-radius: 3px; white-space: nowrap; }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      min-height: 62vh;
+      max-height: 640px;
+      display: flex;
+      align-items: flex-end;
+      padding: 96px 4% 48px;
+      background-size: cover;
+      background-position: center 20%;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(20,20,20,.96) 0%, rgba(20,20,20,.65) 54%, rgba(20,20,20,.15) 100%),
+        linear-gradient(180deg, rgba(20,20,20,.25) 0%, rgba(20,20,20,.05) 45%, var(--bg) 100%);
+    }
+    .hero-content { position: relative; z-index: 2; max-width: 600px; }
+    .hero-tag { display: inline-block; background: var(--red); font-size: .72rem; font-weight: 800; letter-spacing: .08em; padding: 3px 7px; border-radius: 2px; margin-bottom: 10px; text-transform: uppercase; }
+    .hero-title { margin: 0 0 10px; font-size: clamp(2rem, 4.5vw, 3.3rem); line-height: 1.05; font-weight: 800; }
+    .hero-meta { color: var(--muted); font-size: .9rem; margin-bottom: 12px; }
+    .hero-desc { margin: 0 0 18px; color: #e5e5e5; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-play { background: #fff; color: #000; border: 0; border-radius: 4px; padding: 10px 22px; font-weight: 800; font-size: .98rem; cursor: pointer; }
+    .btn-more { background: rgba(109,109,110,.72); color: #fff; border: 0; border-radius: 4px; padding: 10px 18px; font-weight: 700; cursor: pointer; }
+
+    /* Rows */
+    .rows { padding: 8px 0 44px; }
+    .row { margin-bottom: 28px; }
+    .row-title { margin: 0 0 10px; padding: 0 4%; font-size: 1.18rem; font-weight: 700; color: #e5e5e5; }
+    .rail { display: flex; gap: 10px; overflow-x: auto; padding: 4px 4% 12px; scroll-behavior: smooth; }
+    .tile { flex: 0 0 155px; position: relative; border-radius: 4px; overflow: hidden; background: var(--card); border: 1px solid #262626; cursor: pointer; transition: transform .22s ease, box-shadow .22s ease; }
+    @media (min-width: 768px) { .tile { flex-basis: 185px; } }
+    .tile:hover { transform: scale(1.06); z-index: 5; box-shadow: 0 12px 28px rgba(0,0,0,.78); }
+    .tile-poster { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; background: #101010; }
+    .tile-fallback { width: 100%; aspect-ratio: 2/3; display: flex; align-items: center; justify-content: center; padding: 10px; text-align: center; color: var(--muted); font-size: .82rem; background: #1b1b1b; }
+    .tile-overlay { position: absolute; inset: auto 0 0 0; padding: 24px 8px 8px; background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,.92) 100%); }
+    .tile-title { font-size: .82rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tile-sub { font-size: .7rem; color: var(--muted); margin-top: 2px; }
+
+    /* Reproductor Netflix */
+    .player-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: #000;
+      display: none;
+      flex-direction: column;
+    }
+    .player-modal.open { display: flex; }
+
+    .player-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background: #000;
+      overflow: hidden;
+    }
+    .player-stage video,
+    .player-stage iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #000;
+    }
+
+    .nf-hud {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity .25s ease;
+    }
+    .player-modal.controls-hidden .nf-hud { opacity: 0; }
+
+    .nf-top {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 24px;
+      background: linear-gradient(180deg, rgba(0,0,0,.88) 0%, rgba(0,0,0,0) 100%);
+    }
+    .nf-back {
+      background: rgba(20,20,20,.75);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 4px;
+      padding: 8px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nf-title-wrap { text-align: center; }
+    .nf-title { font-weight: 800; font-size: 1.05rem; }
+    .nf-ep { font-size: .82rem; color: var(--muted); }
+
+    .nf-bottom {
+      pointer-events: auto;
+      padding: 14px 24px 20px;
+      background: linear-gradient(0deg, rgba(0,0,0,.94) 0%, rgba(0,0,0,.65) 68%, rgba(0,0,0,0) 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .nf-progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: .8rem;
+      color: #e5e5e5;
+    }
+    .nf-progress {
+      flex: 1;
+      accent-color: var(--red);
+      cursor: pointer;
+      height: 5px;
+    }
+
+    .nf-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .nf-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nf-btn {
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 4px;
+      padding: 7px 11px;
+      font-size: .84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nf-btn:hover { background: rgba(255,255,255,.24); }
+    .nf-btn.red { background: var(--red); border-color: var(--red); }
+    .nf-select {
+      background: #1c1c1c;
+      color: #fff;
+      border: 1px solid #444;
+      border-radius: 4px;
+      padding: 7px 10px;
+      font-size: .84rem;
+      max-width: 240px;
+    }
+    .nf-ext {
+      color: #fff;
+      background: var(--red);
+      text-decoration: none;
+      padding: 7px 12px;
+      border-radius: 4px;
+      font-size: .84rem;
+      font-weight: 700;
+    }
+    .nf-note { font-size: .78rem; color: var(--muted); }
+    .empty { padding: 36px 4%; color: var(--muted); }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">LENFLIX</div>
-    <div class="sub">Lenflix · Acceso libre</div>
+  <header id="navbar" class="nav">
+    <div class="nav-left">
+      <a class="logo" href="#top">LENFLIX</a>
+      <nav class="filters" aria-label="Categorías">
+        <button class="filter-btn active" data-filter="all" type="button">Inicio</button>
+        <button class="filter-btn" data-filter="movie" type="button">Películas</button>
+        <button class="filter-btn" data-filter="series" type="button">Series</button>
+      </nav>
+    </div>
+    <div class="nav-right">
+      <input id="searchInput" class="search-box" type="search" placeholder="Títulos..." autocomplete="off" />
+      <span class="badge-free">Acceso libre</span>
+    </div>
   </header>
 
-  <div class="toolbar">
-    <input id="searchInput" class="search" type="search" placeholder="Buscar película o serie..." autocomplete="off" />
-  </div>
+  <section id="hero" class="hero">
+    <div class="hero-content">
+      <div class="hero-tag">Original de Lenflix</div>
+      <h1 id="heroTitle" class="hero-title">Cargando catálogo...</h1>
+      <div id="heroMeta" class="hero-meta"></div>
+      <p id="heroDesc" class="hero-desc"></p>
+      <div class="hero-actions">
+        <button id="heroPlay" class="btn-play" type="button">▶ Reproducir</button>
+        <button id="heroNext" class="btn-more" type="button">Siguiente</button>
+      </div>
+    </div>
+  </section>
 
-  <main id="catalog" class="grid">
-    <div class="meta">Cargando catálogo...</div>
+  <main id="rows" class="rows">
+    <div class="empty">Cargando filas...</div>
   </main>
 
-  <div id="playerModal" class="modal-bg" role="dialog" aria-modal="true">
-    <div class="modal">
-      <div class="modal-top">
-        <strong id="playerTitle">Reproduciendo</strong>
-        <button id="closeModal" class="close-btn" type="button">Cerrar</button>
-      </div>
-      <div id="serverList" class="servers"></div>
-      <div class="frame-wrap">
-        <iframe id="playerFrame" allowfullscreen referrerpolicy="no-referrer"></iframe>
-      </div>
-      <div class="ext-bar">
-        <span id="playerInfo"></span>
-        <a id="externalLink" class="ext-link" href="#" target="_blank" rel="noopener noreferrer">Abrir en pestaña nueva ↗</a>
+  <!-- Reproductor estilo Netflix -->
+  <div id="playerModal" class="player-modal" role="dialog" aria-modal="true">
+    <div id="playerStage" class="player-stage">
+      <video id="nfVideo" playsinline controlslist="nodownload" style="display:none;"></video>
+      <iframe id="nfIframe" allowfullscreen referrerpolicy="no-referrer" style="display:none;"></iframe>
+
+      <div class="nf-hud">
+        <div class="nf-top">
+          <button id="nfClose" class="nf-back" type="button">← Volver a Lenflix</button>
+          <div class="nf-title-wrap">
+            <div id="nfTitle" class="nf-title">Título</div>
+            <div id="nfSubtitleLabel" class="nf-ep"></div>
+          </div>
+          <button id="nfToggleHud" class="nf-back" type="button">Ocultar HUD</button>
+        </div>
+
+        <div class="nf-bottom">
+          <div id="nfProgressRow" class="nf-progress-wrap" style="display:none;">
+            <span id="nfCurrentTime">0:00</span>
+            <input id="nfSeek" class="nf-progress" type="range" min="0" max="100" value="0" step="0.1" />
+            <span id="nfDuration">0:00</span>
+          </div>
+
+          <div class="nf-controls-row">
+            <div class="nf-group">
+              <button id="nfPlayPause" class="nf-btn red" type="button" style="display:none;">❚❚ Pausar</button>
+              <button id="nfBack10" class="nf-btn" type="button" style="display:none;">-10s</button>
+              <button id="nfFwd10" class="nf-btn" type="button" style="display:none;">+10s</button>
+              <button id="nfMute" class="nf-btn" type="button" style="display:none;">🔊 Audio</button>
+              <select id="nfEpisodeSelect" class="nf-select" style="display:none;" title="Episodio"></select>
+              <select id="nfServerSelect" class="nf-select" title="Servidor"></select>
+            </div>
+
+            <div class="nf-group">
+              <a id="nfExternal" class="nf-ext" href="#" target="_blank" rel="noopener noreferrer">Abrir externo ↗</a>
+              <button id="nfFullscreen" class="nf-btn" type="button">⛶ Pantalla completa</button>
+            </div>
+          </div>
+
+          <div id="nfNote" class="nf-note"></div>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
-    const catalogEl = document.getElementById("catalog");
+    const navbarEl = document.getElementById("navbar");
+    const rowsEl = document.getElementById("rows");
     const searchEl = document.getElementById("searchInput");
+    const filterBtns = [...document.querySelectorAll(".filter-btn")];
+
+    const heroEl = document.getElementById("hero");
+    const heroTitleEl = document.getElementById("heroTitle");
+    const heroMetaEl = document.getElementById("heroMeta");
+    const heroDescEl = document.getElementById("heroDesc");
+    const heroPlayEl = document.getElementById("heroPlay");
+    const heroNextEl = document.getElementById("heroNext");
+
     const modalEl = document.getElementById("playerModal");
-    const frameEl = document.getElementById("playerFrame");
-    const titleEl = document.getElementById("playerTitle");
-    const serversEl = document.getElementById("serverList");
-    const infoEl = document.getElementById("playerInfo");
-    const extLinkEl = document.getElementById("externalLink");
+    const stageEl = document.getElementById("playerStage");
+    const videoEl = document.getElementById("nfVideo");
+    const iframeEl = document.getElementById("nfIframe");
+    const nfTitleEl = document.getElementById("nfTitle");
+    const nfSubLabelEl = document.getElementById("nfSubtitleLabel");
+    const nfEpSelect = document.getElementById("nfEpisodeSelect");
+    const nfSrvSelect = document.getElementById("nfServerSelect");
+    const nfExternalEl = document.getElementById("nfExternal");
+    const nfNoteEl = document.getElementById("nfNote");
+
+    const nfProgressRow = document.getElementById("nfProgressRow");
+    const nfSeekEl = document.getElementById("nfSeek");
+    const nfCurrentEl = document.getElementById("nfCurrentTime");
+    const nfDurationEl = document.getElementById("nfDuration");
+    const nfPlayPauseBtn = document.getElementById("nfPlayPause");
+    const nfBack10Btn = document.getElementById("nfBack10");
+    const nfFwd10Btn = document.getElementById("nfFwd10");
+    const nfMuteBtn = document.getElementById("nfMute");
 
     let allItems = [];
+    let currentFilter = "all";
+    let heroList = [];
+    let heroIndex = 0;
+    let currentEpisodes = [];
 
     function normalizeUrl(url) {
       if (typeof url !== "string") return "";
@@ -89,13 +353,23 @@
       return clean;
     }
 
+    function isDirectVideo(url) {
+      return /\.(mp4|webm|m3u8)(\?|#|$)/i.test(url);
+    }
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
     function getPosterUrl(item) {
       const candidates = [
         item?.poster,
         item?.poster_url,
         item?.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path.startsWith("/") ? "" : "/"}${item.poster_path}` : "",
         item?.backdrop,
-        item?.backdrop_url,
         item?.image
       ];
       for (const c of candidates) {
@@ -105,147 +379,267 @@
       return "";
     }
 
-    function getSources(item) {
-      const list = [];
-      if (!item || typeof item !== "object") return list;
-
-      const direct = normalizeUrl(item.stream_url);
-      if (/^https?:\/\//i.test(direct)) {
-        list.push({ label: "Directo", url: direct, sub: item.subtitle || "" });
+    function getBackdropUrl(item) {
+      const candidates = [item?.backdrop, item?.backdrop_url, getPosterUrl(item)];
+      for (const c of candidates) {
+        const u = normalizeUrl(c);
+        if (/^https?:\/\//i.test(u)) return u;
       }
+      return "";
+    }
 
-      if (Array.isArray(item.servers)) {
-        for (const s of item.servers) {
-          const u = normalizeUrl(s?.url);
-          if (/^https?:\/\//i.test(u)) {
-            list.push({ label: s.name || "Servidor", url: u, sub: item.subtitle || "" });
-          }
-        }
-      }
-
-      if (Array.isArray(item.seasons)) {
+    function buildEpisodeGroups(item) {
+      const groups = [];
+      if (Array.isArray(item?.seasons) && item.seasons.length) {
         for (const sea of item.seasons) {
           const sn = sea?.season_number ?? "?";
           for (const ep of (sea?.episodes || [])) {
             const en = ep?.episode_number ?? "?";
-            for (const s of (ep?.servers || [])) {
-              const u = normalizeUrl(s?.url);
-              if (/^https?:\/\//i.test(u)) {
-                list.push({
-                  label: `T${sn}E${en} · ${s.name || "Servidor"}`,
-                  url: u,
-                  sub: ep?.subtitle || item.subtitle || ""
-                });
-              }
+            const servers = (ep?.servers || [])
+              .map(s => ({ label: s?.name || "Servidor", url: normalizeUrl(s?.url), sub: normalizeUrl(ep?.subtitle || item?.subtitle) }))
+              .filter(s => /^https?:\/\//i.test(s.url));
+            if (servers.length) {
+              groups.push({
+                label: `T${sn}E${en} · ${ep?.title || `Episodio ${en}`}`,
+                servers
+              });
             }
           }
         }
       }
-
-      return list;
+      if (!groups.length) {
+        const servers = [];
+        const direct = normalizeUrl(item?.stream_url);
+        if (/^https?:\/\//i.test(direct)) servers.push({ label: "Directo", url: direct, sub: normalizeUrl(item?.subtitle) });
+        if (Array.isArray(item?.servers)) {
+          for (const s of item.servers) {
+            const u = normalizeUrl(s?.url);
+            if (/^https?:\/\//i.test(u)) servers.push({ label: s?.name || "Servidor", url: u, sub: normalizeUrl(item?.subtitle) });
+          }
+        }
+        if (servers.length) groups.push({ label: item?.title || "Reproducción", servers });
+      }
+      return groups;
     }
 
-    function openPlayer(item, sources) {
-      if (!sources.length) return;
-      titleEl.textContent = item.title || "Reproduciendo";
-      serversEl.innerHTML = "";
+    function applyServer(srv) {
+      if (!srv) return;
+      nfExternalEl.href = srv.url;
+      videoEl.pause();
+      videoEl.removeAttribute("src");
+      iframeEl.src = "";
 
-      const selectSource = (src, btn) => {
-        serversEl.querySelectorAll(".srv-btn").forEach(b => b.classList.remove("active"));
-        if (btn) btn.classList.add("active");
-        frameEl.src = src.url;
-        extLinkEl.href = src.url;
-        infoEl.textContent = src.sub ? "Subtítulo disponible en catálogo" : "Sin subtítulo local";
-      };
+      if (isDirectVideo(srv.url)) {
+        iframeEl.style.display = "none";
+        videoEl.style.display = "block";
+        nfProgressRow.style.display = "flex";
+        nfPlayPauseBtn.style.display = "inline-block";
+        nfBack10Btn.style.display = "inline-block";
+        nfFwd10Btn.style.display = "inline-block";
+        nfMuteBtn.style.display = "inline-block";
 
-      sources.forEach((src, idx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "srv-btn" + (idx === 0 ? " active" : "");
-        btn.textContent = src.label;
-        btn.addEventListener("click", () => selectSource(src, btn));
-        serversEl.appendChild(btn);
+        videoEl.src = srv.url;
+        videoEl.play().catch(() => {});
+        nfNoteEl.textContent = `Reproduciendo en modo nativo (${srv.label}).`;
+      } else {
+        videoEl.style.display = "none";
+        iframeEl.style.display = "block";
+        nfProgressRow.style.display = "none";
+        nfPlayPauseBtn.style.display = "none";
+        nfBack10Btn.style.display = "none";
+        nfFwd10Btn.style.display = "none";
+        nfMuteBtn.style.display = "none";
+
+        iframeEl.src = srv.url;
+        nfNoteEl.textContent = `Servidor externo (${srv.label}). Si el host bloquea el reproductor integrado, usa "Abrir externo ↗".`;
+      }
+    }
+
+    function populateServersForEpisode(epIndex) {
+      const ep = currentEpisodes[epIndex];
+      if (!ep) return;
+      nfSubLabelEl.textContent = ep.label;
+      nfSrvSelect.innerHTML = "";
+      ep.servers.forEach((srv, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = srv.label;
+        nfSrvSelect.appendChild(opt);
       });
+      nfSrvSelect.value = "0";
+      applyServer(ep.servers[0]);
+    }
 
-      selectSource(sources[0], serversEl.firstElementChild);
+    function openPlayer(item) {
+      currentEpisodes = buildEpisodeGroups(item);
+      if (!currentEpisodes.length) {
+        alert("Este título aún no tiene enlaces disponibles.");
+        return;
+      }
+
+      nfTitleEl.textContent = item.title || "Reproduciendo";
+      nfEpSelect.innerHTML = "";
+      if (currentEpisodes.length > 1) {
+        nfEpSelect.style.display = "inline-block";
+        currentEpisodes.forEach((ep, i) => {
+          const opt = document.createElement("option");
+          opt.value = String(i);
+          opt.textContent = ep.label;
+          nfEpSelect.appendChild(opt);
+        });
+        nfEpSelect.value = "0";
+      } else {
+        nfEpSelect.style.display = "none";
+      }
+
+      populateServersForEpisode(0);
+      modalEl.classList.remove("controls-hidden");
       modalEl.classList.add("open");
     }
 
     function closePlayer() {
       modalEl.classList.remove("open");
-      frameEl.src = "";
+      videoEl.pause();
+      videoEl.removeAttribute("src");
+      iframeEl.src = "";
     }
 
-    function renderCatalog(filterText = "") {
-      const q = filterText.trim().toLowerCase();
-      const filtered = q
-        ? allItems.filter(it => (it.title || "").toLowerCase().includes(q))
-        : allItems;
+    nfEpSelect.addEventListener("change", () => populateServersForEpisode(Number(nfEpSelect.value)));
+    nfSrvSelect.addEventListener("change", () => {
+      const ep = currentEpisodes[Number(nfEpSelect.value || 0)];
+      if (ep) applyServer(ep.servers[Number(nfSrvSelect.value || 0)]);
+    });
 
-      catalogEl.innerHTML = "";
-      if (!filtered.length) {
-        catalogEl.innerHTML = `<div class="meta">No hay resultados para "${filterText}".</div>`;
-        return;
-      }
+    nfPlayPauseBtn.addEventListener("click", () => {
+      if (videoEl.paused) { videoEl.play().catch(() => {}); nfPlayPauseBtn.textContent = "❚❚ Pausar"; }
+      else { videoEl.pause(); nfPlayPauseBtn.textContent = "▶ Reproducir"; }
+    });
+    nfBack10Btn.addEventListener("click", () => { videoEl.currentTime = Math.max(0, videoEl.currentTime - 10); });
+    nfFwd10Btn.addEventListener("click", () => { videoEl.currentTime = Math.min(videoEl.duration || 0, videoEl.currentTime + 10); });
+    nfMuteBtn.addEventListener("click", () => {
+      videoEl.muted = !videoEl.muted;
+      nfMuteBtn.textContent = videoEl.muted ? "🔇 Mute" : "🔊 Audio";
+    });
+    videoEl.addEventListener("timeupdate", () => {
+      if (!videoEl.duration) return;
+      nfSeekEl.value = String((videoEl.currentTime / videoEl.duration) * 100);
+      nfCurrentEl.textContent = formatTime(videoEl.currentTime);
+      nfDurationEl.textContent = formatTime(videoEl.duration);
+    });
+    nfSeekEl.addEventListener("input", () => {
+      if (!videoEl.duration) return;
+      videoEl.currentTime = (Number(nfSeekEl.value) / 100) * videoEl.duration;
+    });
 
-      for (const item of filtered) {
-        const sources = getSources(item);
-        const poster = getPosterUrl(item);
-        const title = item.title || "Sin título";
+    document.getElementById("nfClose").addEventListener("click", closePlayer);
+    document.getElementById("nfToggleHud").addEventListener("click", () => modalEl.classList.toggle("controls-hidden"));
+    document.getElementById("nfFullscreen").addEventListener("click", () => {
+      if (!document.fullscreenElement) stageEl.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    });
 
-        const card = document.createElement("article");
-        card.className = "card";
-
-        const posterWrap = document.createElement("div");
-        posterWrap.className = "poster-wrap";
-
-        const fallback = document.createElement("div");
-        fallback.className = "poster-fallback";
-        fallback.textContent = title;
-        posterWrap.appendChild(fallback);
-
-        if (poster) {
-          const img = document.createElement("img");
-          img.src = poster;
-          img.alt = title;
-          img.loading = "lazy";
-          img.referrerPolicy = "no-referrer";
-          img.addEventListener("error", () => img.remove());
-          posterWrap.appendChild(img);
-        }
-
-        const titleDiv = document.createElement("div");
-        titleDiv.className = "title";
-        titleDiv.textContent = title;
-
-        const metaDiv = document.createElement("div");
-        metaDiv.className = "meta";
-        metaDiv.textContent = `${item.type || "media"} · Sin login · ${sources.length} enlace(s)`;
-
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "btn";
-        btn.textContent = sources.length ? "Reproducir" : "Sin enlace";
-        btn.disabled = !sources.length;
-        btn.addEventListener("click", () => openPlayer(item, sources));
-
-        card.append(posterWrap, titleDiv, metaDiv, btn);
-        catalogEl.appendChild(card);
-      }
+    function setHero(item) {
+      if (!item) return;
+      const bg = getBackdropUrl(item);
+      heroEl.style.backgroundImage = bg ? `url("${bg}")` : "none";
+      heroTitleEl.textContent = item.title || "Sin título";
+      heroMetaEl.textContent = [item.type === "series" ? "Serie" : "Película", item.year, item.quality, item.language].filter(Boolean).join(" · ");
+      heroDescEl.textContent = item.synopsis || item.description || "Disponible en acceso libre sin registro.";
+      heroPlayEl.onclick = () => openPlayer(item);
     }
 
-    document.getElementById("closeModal").addEventListener("click", closePlayer);
-    modalEl.addEventListener("click", (e) => { if (e.target === modalEl) closePlayer(); });
-    searchEl.addEventListener("input", () => renderCatalog(searchEl.value));
+    function createTile(item) {
+      const eps = buildEpisodeGroups(item);
+      const poster = getPosterUrl(item);
+      const title = item.title || "Sin título";
+      const tile = document.createElement("article");
+      tile.className = "tile";
+
+      if (poster) {
+        const img = document.createElement("img");
+        img.className = "tile-poster";
+        img.src = poster;
+        img.alt = title;
+        img.loading = "lazy";
+        img.addEventListener("error", () => {
+          const fb = document.createElement("div");
+          fb.className = "tile-fallback";
+          fb.textContent = title;
+          img.replaceWith(fb);
+        });
+        tile.appendChild(img);
+      } else {
+        const fb = document.createElement("div");
+        fb.className = "tile-fallback";
+        fb.textContent = title;
+        tile.appendChild(fb);
+      }
+
+      const overlay = document.createElement("div");
+      overlay.className = "tile-overlay";
+      overlay.innerHTML = `<div class="tile-title">${title}</div><div class="tile-sub">${eps.length ? "Ver ahora" : "Sin enlace"}</div>`;
+      tile.appendChild(overlay);
+      tile.addEventListener("click", () => openPlayer(item));
+      return tile;
+    }
+
+    function renderRow(title, items) {
+      if (!items.length) return null;
+      const sec = document.createElement("section");
+      sec.className = "row";
+      sec.innerHTML = `<h2 class="row-title">${title}</h2>`;
+      const rail = document.createElement("div");
+      rail.className = "rail";
+      for (const it of items) rail.appendChild(createTile(it));
+      sec.appendChild(rail);
+      return sec;
+    }
+
+    function renderCatalog() {
+      const q = searchEl.value.trim().toLowerCase();
+      let list = allItems;
+      if (currentFilter !== "all") list = list.filter(it => (it.type || "").toLowerCase() === currentFilter);
+      if (q) list = list.filter(it => (it.title || "").toLowerCase().includes(q));
+
+      rowsEl.innerHTML = "";
+      if (!list.length) { rowsEl.innerHTML = `<div class="empty">No se encontraron títulos.</div>`; return; }
+
+      const playable = list.filter(it => buildEpisodeGroups(it).length > 0);
+      const movies = list.filter(it => (it.type || "").toLowerCase() === "movie");
+      const series = list.filter(it => (it.type || "").toLowerCase() === "series");
+
+      [
+        renderRow(q ? `Resultados para "${searchEl.value}"` : "Populares en Lenflix", playable.length ? playable : list),
+        renderRow("Películas", movies),
+        renderRow("Series", series)
+      ].filter(Boolean).forEach(s => rowsEl.appendChild(s));
+    }
+
+    window.addEventListener("scroll", () => navbarEl.classList.toggle("scrolled", window.scrollY > 40));
+    filterBtns.forEach(btn => btn.addEventListener("click", () => {
+      filterBtns.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentFilter = btn.dataset.filter;
+      renderCatalog();
+    }));
+    searchEl.addEventListener("input", renderCatalog);
+    heroNextEl.addEventListener("click", () => {
+      if (!heroList.length) return;
+      heroIndex = (heroIndex + 1) % heroList.length;
+      setHero(heroList[heroIndex]);
+    });
 
     async function loadCatalog() {
       try {
         const res = await fetch(`./catalogo.json?t=${Date.now()}`);
         const data = await res.json();
         allItems = Array.isArray(data) ? data : (data.items || []);
+        heroList = allItems.filter(it => buildEpisodeGroups(it).length > 0 && getBackdropUrl(it));
+        if (!heroList.length) heroList = allItems;
+        setHero(heroList[0]);
         renderCatalog();
       } catch (err) {
-        catalogEl.innerHTML = `<div class="meta">Error al cargar catalogo.json: ${err.message}</div>`;
+        rowsEl.innerHTML = `<div class="empty">Error al cargar catalogo.json: ${err.message}</div>`;
       }
     }
 
