@@ -1,0 +1,6 @@
+users.json
+licenses.json
+keepalive_state.json
+keepalive_watched.json
+*.log
+.DS_Store
